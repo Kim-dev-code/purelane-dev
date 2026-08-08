@@ -1,0 +1,40 @@
+{% comment %}
+  purelane-scene-bg.liquid
+  Fixed full-viewport background that crossfades between 4 colour "depths"
+  as the visitor scrolls past sections. Render ONCE, right after <body>
+  opens in theme.liquid:
+
+    {% render 'purelane-scene-bg' %}
+
+  DEVIATION FROM SOURCE FILE (documented, not silent):
+  The original background used mousemove-driven parallax recalculated on
+  every animation frame, plus ~20 individually-animated bubble elements
+  layered with heavy backdrop-filter blur. That's real Core Web Vitals /
+  INP risk for zero content value. This version keeps the visual intent
+  (depth colour shifts as you scroll) using a single IntersectionObserver
+  (no scroll-position math, no mousemove listener, no per-frame reflow)
+  and drops the bubble/turbulence layers entirely. See build notes.
+{% endcomment %}
+<div class="pl-scenes" id="pl-scenes" data-d="1" aria-hidden="true">
+  <div class="pl-scene pl-s1 pl-on"></div>
+  <div class="pl-scene pl-s2"></div>
+  <div class="pl-scene pl-s3"></div>
+  <div class="pl-scene pl-s4"></div>
+  <div class="pl-vig"></div>
+</div>
+
+{% style %}
+.pl-scenes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#eee7fb}
+.pl-scene{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.pl-scene.pl-on{opacity:1}
+.pl-s1{background:linear-gradient(178deg,#fbfffb 0%,#eafaec 24%,#d6f1dc 54%,#bfe8ca 100%)}
+.pl-s2{background:linear-gradient(178deg,#f6fdf7 0%,#e3f7e7 26%,#cbedd4 58%,#b2e2c2 100%)}
+.pl-s3{background:linear-gradient(178deg,#f0fbf2 0%,#d9f2df 28%,#bde6c8 60%,#a2d9b6 100%)}
+.pl-s4{background:linear-gradient(178deg,#e9f8ec 0%,#cdedd6 30%,#addcbe 62%,#8ecdaa 100%)}
+.pl-vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(126% 88% at 50% 26%,transparent 42%,rgba(75,58,143,.07) 80%,rgba(0,80,74,.16) 100%),
+             linear-gradient(180deg,rgba(255,255,255,.40) 0%,transparent 20%,transparent 70%,rgba(0,84,78,.10) 100%)}
+@media(prefers-reduced-motion:reduce){.pl-scene{transition:none}}
+{% endstyle %}
+
+<script src="{{ 'purelane-scene.js' | asset_url }}" defer="defer"></script>

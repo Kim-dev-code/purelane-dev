@@ -1,0 +1,356 @@
+{% comment %}
+  sections/hero.liquid
+  Requires purelane-tokens + purelane-scene-bg rendered once in theme.liquid.
+  See build notes for what changed vs the source prototype.
+{% endcomment %}
+
+<section class="pl-hero" data-pl-scene="1">
+  <div class="pl-hero-grid pl-wrap">
+
+    {% if section.blocks.size > 0 %}
+      {% assign badge_blocks = section.blocks | where: "type", "badge" %}
+      {% if badge_blocks.size > 0 %}
+        <div class="pl-badges pl-glass-2" aria-label="Product promises">
+          {% for block in badge_blocks %}
+            <div class="pl-badge" {{ block.shopify_attributes }}>
+              <span class="pl-badge-icon">{% render 'purelane-icon', icon: block.settings.icon %}</span>
+              <span>{{ block.settings.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <div class="pl-hero-copy">
+      <h1 class="pl-d1 pl-rv pl-in">
+        {{ section.settings.heading_line_1 }}<br>
+        {{ section.settings.heading_line_2 }}<br>
+        <span class="pl-accent-text">{{ section.settings.heading_highlight }}</span>
+      </h1>
+
+      {% if section.settings.show_divider %}
+        <div class="pl-rule pl-rv pl-rv-d1">
+          <i></i>
+          {% render 'purelane-icon', icon: 'leaf' %}
+          <i></i>
+        </div>
+      {% endif %}
+
+      {% if section.settings.lede != blank %}
+        <p class="pl-lede pl-rv pl-rv-d2">{{ section.settings.lede }}</p>
+      {% endif %}
+
+      {% assign button_blocks = section.blocks | where: "type", "button" %}
+      {% if button_blocks.size > 0 %}
+        <div class="pl-hero-cta pl-rv pl-rv-d3">
+          {% for block in button_blocks %}
+            {% if block.settings.link != blank %}
+              <a class="pl-btn {% if block.settings.style == 'primary' %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}"
+                 href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+                {{ block.settings.label }}
+                {% if block.settings.style == 'primary' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+                {% endif %}
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if badge_blocks.size > 0 %}
+        <div class="pl-badgestrip pl-rv pl-rv-d4">
+          {% for block in badge_blocks %}
+            <div class="pl-glass-2">
+              {% render 'purelane-icon', icon: block.settings.icon %}
+              {{ block.settings.label }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% assign stage_blocks = section.blocks | where: "type", "product_stage" %}
+    {% if stage_blocks.size > 0 %}
+      <div class="pl-hero-prod" id="pl-hero-prod-{{ section.id }}">
+        <div class="pl-hstage" id="pl-hstage-{{ section.id }}">
+          {% for block in stage_blocks %}
+            {% liquid
+              assign products = ""
+              assign product_list = ""
+              if block.settings.product_1 != blank
+                assign product_list = product_list | append: block.settings.product_1.id | append: ','
+              endif
+              if block.settings.product_2 != blank
+                assign product_list = product_list | append: block.settings.product_2.id | append: ','
+              endif
+              if block.settings.product_3 != blank
+                assign product_list = product_list | append: block.settings.product_3.id | append: ','
+              endif
+              assign count = 0
+              if block.settings.product_1 != blank
+                assign count = count | plus: 1
+              endif
+              if block.settings.product_2 != blank
+                assign count = count | plus: 1
+              endif
+              if block.settings.product_3 != blank
+                assign count = count | plus: 1
+              endif
+
+              assign total_price = 0
+              assign total_compare = 0
+              if block.settings.product_1 != blank
+                assign total_price = total_price | plus: block.settings.product_1.price
+                assign cmp1 = block.settings.product_1.compare_at_price | default: block.settings.product_1.price
+                assign total_compare = total_compare | plus: cmp1
+              endif
+              if block.settings.product_2 != blank
+                assign total_price = total_price | plus: block.settings.product_2.price
+                assign cmp2 = block.settings.product_2.compare_at_price | default: block.settings.product_2.price
+                assign total_compare = total_compare | plus: cmp2
+              endif
+              if block.settings.product_3 != blank
+                assign total_price = total_price | plus: block.settings.product_3.price
+                assign cmp3 = block.settings.product_3.compare_at_price | default: block.settings.product_3.price
+                assign total_compare = total_compare | plus: cmp3
+              endif
+              assign savings = total_compare | minus: total_price
+              if total_compare > 0
+                assign discount_pct = savings | times: 100 | divided_by: total_compare
+              else
+                assign discount_pct = 0
+              endif
+            %}
+            {% if count > 0 %}
+              <div class="pl-hslide {% if forloop.first %}pl-on{% endif %}" data-count="{{ count }}" data-n="{{ forloop.index }}">
+                {% if block.settings.product_1 != blank %}
+                  <img class="pl-hp pl-hp-a" srcset="{{ block.settings.product_1.featured_image | image_url: width: 300 }} 300w, {{ block.settings.product_1.featured_image | image_url: width: 600 }} 600w"
+                       sizes="(min-width: 900px) 25vw, 60vw"
+                       src="{{ block.settings.product_1.featured_image | image_url: width: 600 }}"
+                       alt="{{ block.settings.product_1.featured_image.alt | default: block.settings.product_1.title | escape }}"
+                       width="{{ block.settings.product_1.featured_image.width }}" height="{{ block.settings.product_1.featured_image.height }}"
+                       loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                {% endif %}
+                {% if block.settings.product_2 != blank %}
+                  <img class="pl-hp pl-hp-b" srcset="{{ block.settings.product_2.featured_image | image_url: width: 300 }} 300w, {{ block.settings.product_2.featured_image | image_url: width: 600 }} 600w"
+                       sizes="(min-width: 900px) 25vw, 60vw"
+                       src="{{ block.settings.product_2.featured_image | image_url: width: 600 }}"
+                       alt="{{ block.settings.product_2.featured_image.alt | default: block.settings.product_2.title | escape }}"
+                       width="{{ block.settings.product_2.featured_image.width }}" height="{{ block.settings.product_2.featured_image.height }}"
+                       loading="lazy">
+                {% endif %}
+                {% if block.settings.product_3 != blank %}
+                  <img class="pl-hp pl-hp-c" srcset="{{ block.settings.product_3.featured_image | image_url: width: 300 }} 300w, {{ block.settings.product_3.featured_image | image_url: width: 600 }} 600w"
+                       sizes="(min-width: 900px) 25vw, 60vw"
+                       src="{{ block.settings.product_3.featured_image | image_url: width: 600 }}"
+                       alt="{{ block.settings.product_3.featured_image.alt | default: block.settings.product_3.title | escape }}"
+                       width="{{ block.settings.product_3.featured_image.width }}" height="{{ block.settings.product_3.featured_image.height }}"
+                       loading="lazy">
+                {% endif %}
+                <div class="pl-ptag pl-glass-2">
+                  <span class="pl-ptag-lbl">{{ block.settings.label }}</span>
+                  <span class="pl-ptag-val">
+                    <strong>{{ total_price | money }}</strong>
+                    {% if total_compare > total_price %}<s>{{ total_compare | money }}</s>{% endif %}
+                  </span>
+                  {% if savings > 0 %}
+                    <span class="pl-ptag-cut">
+                      {% if count == 1 %}{{ discount_pct }}% off{% else %}Save {{ savings | money }}{% endif %}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% if stage_blocks.size > 1 %}
+          <div class="pl-hdots" id="pl-hdots-{{ section.id }}" role="tablist" aria-label="Bundle size">
+            {% for block in stage_blocks %}
+              <button type="button" class="{% if forloop.first %}pl-on{% endif %}" aria-label="Show {{ block.settings.label }}" role="tab"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% style %}
+.pl-hero{position:relative;z-index:2;min-height:100svh;display:flex;align-items:flex-end;padding:118px 0 var(--pl-sec-y)}
+.pl-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(102deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.50) 30%,rgba(255,255,255,.12) 54%,transparent 68%)}
+@media(max-width:900px){.pl-hero::before{background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.34) 36%,rgba(255,255,255,.66) 100%)}}
+.pl-hero-grid{position:relative;z-index:2;width:100%}
+.pl-hero-copy{max-width:600px;position:relative;z-index:3;font-family:'Inter',system-ui,sans-serif}
+.pl-hero h1{margin-bottom:20px}
+.pl-rule{display:flex;align-items:center;gap:13px;margin:0 0 20px;max-width:270px}
+.pl-rule i{height:1px;flex:1;background:linear-gradient(90deg,rgba(75,58,143,.34),transparent)}
+.pl-rule svg{width:16px;height:16px;color:var(--pl-accent);flex:0 0 auto}
+.pl-hero-cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}
+
+.pl-hero-prod{position:absolute;right:2%;bottom:28px;width:min(50vw,560px);z-index:2;
+  filter:drop-shadow(0 14px 22px rgba(0,74,66,.15))}
+@media(min-width:901px) and (max-width:1200px){
+  .pl-hero-copy{max-width:470px}
+  .pl-hero-prod{width:min(44vw,440px);right:3%}
+}
+@media(max-width:900px){
+  .pl-hero{padding-top:132px}
+  .pl-hero-copy{max-width:none}
+  .pl-hero-prod{position:relative;right:auto;bottom:auto;width:min(88vw,420px);margin:20px auto 0}
+}
+@media(max-width:420px){.pl-hero-prod{width:min(92vw,360px)}}
+
+.pl-badges{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:96px;z-index:4;
+  display:flex;flex-direction:column;gap:2px;padding:12px 8px}
+.pl-badge{text-align:center;padding:11px 4px}
+.pl-badge + .pl-badge{border-top:1px solid rgba(75,58,143,.12)}
+.pl-badge-icon{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.62);border:1px solid rgba(75,58,143,.16);color:var(--pl-accent-3)}
+.pl-badge-icon svg{width:19px;height:19px}
+.pl-badge span{display:block;font-size:8.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--pl-paper-2);line-height:1.34}
+@media(max-width:900px){.pl-badges{display:none}}
+
+.pl-badgestrip{display:flex;gap:8px;margin-top:24px}
+.pl-badgestrip div{flex:1;text-align:center;padding:11px 6px;border-radius:14px;font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pl-paper-2);line-height:1.3}
+.pl-badgestrip svg{width:18px;height:18px;margin:0 auto 6px;color:var(--pl-accent-3);display:block}
+@media(min-width:901px){.pl-badgestrip{display:none}}
+
+.pl-hstage{position:relative;width:100%;height:clamp(300px,74svh,680px)}
+.pl-hslide{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;gap:0;
+  padding-right:2%;opacity:0;pointer-events:none;transition:opacity .8s var(--pl-ease)}
+.pl-hslide.pl-on{opacity:1;pointer-events:auto}
+.pl-hp{max-height:100%;width:auto;object-fit:contain;flex:0 0 auto;opacity:0;transform:translateY(24px) scale(.95);
+  transition:opacity .7s var(--pl-ease),transform .7s var(--pl-ease);
+  filter:drop-shadow(0 14px 22px rgba(0,74,66,.15))}
+.pl-hslide.pl-on .pl-hp{opacity:1;transform:none}
+.pl-hslide[data-count="1"] .pl-hp-a{height:92%}
+.pl-hslide[data-count="2"] .pl-hp-a{height:74%;margin-right:-6%;z-index:1}
+.pl-hslide[data-count="2"] .pl-hp-b{height:92%;z-index:2;transition-delay:.12s}
+.pl-hslide[data-count="3"] .pl-hp-a{height:70%;margin-right:-6%;z-index:1;order:1}
+.pl-hslide[data-count="3"] .pl-hp-c{height:92%;z-index:3;order:2;transition-delay:.24s}
+.pl-hslide[data-count="3"] .pl-hp-b{height:75%;margin-left:-6%;z-index:2;order:3;transition-delay:.36s}
+
+.pl-ptag{position:absolute;left:0;bottom:2%;z-index:6;padding:11px 14px 12px;max-width:56%;
+  opacity:0;transform:translateY(14px);transition:opacity .7s var(--pl-ease) .3s,transform .7s var(--pl-ease) .3s}
+.pl-hslide.pl-on .pl-ptag{opacity:1;transform:none}
+.pl-ptag-lbl{display:block;font-size:9px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:var(--pl-accent)}
+.pl-ptag-val{display:flex;align-items:baseline;gap:7px;margin-top:5px}
+.pl-ptag-val strong{font-family:'Outfit',sans-serif;font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--pl-surface);line-height:1}
+.pl-ptag-val s{font-size:12px;color:var(--pl-paper-3)}
+.pl-ptag-cut{display:inline-block;margin-top:7px;font-size:8.4px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;background:rgba(201,118,29,.16);border:1px solid rgba(201,118,29,.36);color:var(--pl-accent-3)}
+@media(max-width:900px){
+  .pl-hstage{height:clamp(260px,44svh,430px)}
+  .pl-ptag{padding:9px 12px 10px;max-width:60%}
+  .pl-ptag-val strong{font-size:20px}
+}
+
+.pl-hdots{display:flex;gap:7px;justify-content:center;align-items:center;margin-top:8px}
+.pl-hdots button{width:6px;height:6px;padding:0;border:none;border-radius:50%;background:rgba(75,58,143,.22);transition:.35s var(--pl-ease);cursor:pointer}
+.pl-hdots button.pl-on{background:var(--pl-accent);width:20px;border-radius:999px}
+.pl-hdots button:hover{background:rgba(75,58,143,.4)}
+.pl-hdots button:focus-visible{outline:2px solid var(--pl-accent);outline-offset:3px}
+{% endstyle %}
+
+<script>
+(function () {
+  var root = document.getElementById('pl-hero-prod-{{ section.id }}');
+  if (!root) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = document.getElementById('pl-hstage-{{ section.id }}');
+  var dotsWrap = document.getElementById('pl-hdots-{{ section.id }}');
+  var slides = [].slice.call(stage.querySelectorAll('.pl-hslide'));
+  var dots = dotsWrap ? [].slice.call(dotsWrap.querySelectorAll('button')) : [];
+  if (slides.length < 2) return;
+
+  var i = 0, timer = null;
+  function go(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function (s, idx) { s.classList.toggle('pl-on', idx === i); });
+    dots.forEach(function (d, idx) { d.classList.toggle('pl-on', idx === i); });
+  }
+  function play() { if (!timer && !reduce) timer = setInterval(function () { go(i + 1); }, 3800); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  dots.forEach(function (d, idx) {
+    d.addEventListener('click', function () { stop(); go(idx); play(); });
+  });
+  root.addEventListener('mouseenter', stop);
+  root.addEventListener('mouseleave', play);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.isIntersecting ? play() : stop(); });
+    }, { threshold: 0.2 }).observe(root);
+  } else {
+    play();
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Hero",
+  "tag": "section",
+  "class": "pl-hero-section",
+  "settings": [
+    { "type": "text", "id": "heading_line_1", "label": "Heading line 1", "default": "Clean" },
+    { "type": "text", "id": "heading_line_2", "label": "Heading line 2", "default": "That" },
+    { "type": "text", "id": "heading_highlight", "label": "Heading line 3 (accent colour)", "default": "Lasts" },
+    { "type": "textarea", "id": "lede", "label": "Subheading", "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it." },
+    { "type": "checkbox", "id": "show_divider", "label": "Show divider icon under heading", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop now" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "select", "id": "style", "label": "Style", "options": [
+          { "value": "primary", "label": "Primary (filled)" },
+          { "value": "ghost", "label": "Ghost (outline)" }
+        ], "default": "primary" }
+      ]
+    },
+    {
+      "type": "badge",
+      "name": "Trust badge",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "options": [
+          { "value": "leaf", "label": "Leaf" },
+          { "value": "shield", "label": "Shield check" },
+          { "value": "spark", "label": "No chemicals" }
+        ], "default": "leaf" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Plant powered" }
+      ]
+    },
+    {
+      "type": "product_stage",
+      "name": "Bundle stage",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Single bottle" },
+        { "type": "product", "id": "product_1", "label": "Product 1" },
+        { "type": "product", "id": "product_2", "label": "Product 2 (optional)" },
+        { "type": "product", "id": "product_3", "label": "Product 3 (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero",
+      "blocks": [
+        { "type": "button", "settings": { "label": "Shop now", "link": "#shop", "style": "primary" } },
+        { "type": "button", "settings": { "label": "How it works", "link": "#how", "style": "ghost" } },
+        { "type": "badge", "settings": { "icon": "leaf", "label": "Plant powered" } },
+        { "type": "badge", "settings": { "icon": "shield", "label": "Safe for kids & pets" } },
+        { "type": "badge", "settings": { "icon": "spark", "label": "Zero harsh chemicals" } },
+        { "type": "product_stage", "settings": { "label": "Single bottle" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
