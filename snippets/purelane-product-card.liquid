@@ -1,0 +1,61 @@
+{% comment %}
+  purelane-product-card.liquid
+  Usage: {% render 'purelane-product-card', product: product %}
+  Handles the 3 required edge cases: sold out, no image, very long title.
+
+  Rating: reads product.metafields.reviews.rating / rating_count, the
+  namespace used by Shopify's own Product Reviews app and most review apps.
+  If a store has no reviews app installed, the row is hidden rather than
+  showing a fake number.
+
+  Pill label ("Best seller" / "New" / "Top rated"): driven by product tags
+  so a merchant can control it from Products, no code required.
+{% endcomment %}
+{% liquid
+  assign pill = ''
+  if product.tags contains 'best-seller'
+    assign pill = 'Best seller'
+  elsif product.tags contains 'new'
+    assign pill = 'New'
+  elsif product.tags contains 'top-rated'
+    assign pill = 'Top rated'
+  endif
+
+  assign variant = product.selected_or_first_available_variant
+  assign compare = variant.compare_at_price
+  assign show_compare = false
+  if compare > variant.price
+    assign show_compare = true
+    assign discount_pct = compare | minus: variant.price | times: 100 | divided_by: compare
+  endif
+%}
+<article class="pl-card pl-glass pl-rv">
+  <a href="{{ product.url }}" class="pl-shot" aria-hidden="{% if product.featured_image %}false{% else %}true{% endif %}">
+    {% if pill != '' %}<span class="pl-pill">{{ pill }}</span>{% endif %}
+    {% unless variant.available %}<span class="pl-pill pl-pill-soldout">Sold out</span>{% endunless %}
+    {% if product.featured_image %}
+      <img srcset="{{ product.featured_image | image_url: width: 300 }} 300w, {{ product.featured_image | image_url: width: 600 }} 600w"
+           sizes="(min-width: 860px) 22vw, 44vw"
+           src="{{ product.featured_image | image_url: width: 600 }}"
+           alt="{{ product.featured_image.alt | default: product.title | escape }}"
+           width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}"
+           loading="lazy">
+    {% else %}
+      <span class="pl-shot-placeholder">{% render 'purelane-icon', icon: 'leaf' %}</span>
+    {% endif %}
+  </a>
+  <h4><a href="{{ product.url }}">{{ product.title }}</a></h4>
+  {% if product.metafields.reviews.rating.value != blank %}
+    <div class="pl-rate"><b>★ {{ product.metafields.reviews.rating.value }}</b> · {{ product.metafields.reviews.rating_count.value | default: 0 }} reviews</div>
+  {% endif %}
+  <div class="pl-pr">
+    <strong>{{ variant.price | money }}</strong>
+    {% if show_compare %}<s>{{ compare | money }}</s><em>{{ discount_pct }}% off</em>{% endif %}
+  </div>
+  <form method="post" action="/cart/add" class="pl-card-form">
+    <input type="hidden" name="id" value="{{ variant.id }}">
+    <button type="submit" class="pl-btn pl-btn-ghost pl-btn-sm" {% unless variant.available %}disabled{% endunless %}>
+      {% if variant.available %}Add to cart{% else %}Sold out{% endif %}
+    </button>
+  </form>
+</article>
